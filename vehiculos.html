@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Impuesto Vehicular</title>
+</head>
+<body>
+  <h2>Calculadora de Impuesto Vehicular</h2>
+
+  <label>Marca: <input type="text" id="marca"></label><br><br>
+  <label>Línea: <input type="text" id="linea"></label><br><br>
+  <label>Año: <input type="number" id="anio"></label><br><br>
+  <label>Valor comercial: <input type="number" id="valorComercial"></label><br><br>
+
+  <h3>Descuentos</h3>
+  <label><input type="checkbox" id="chkPronto"> Pronto pago (%)</label>
+  <input type="number" id="prontoPct" placeholder="ej: 10"><br><br>
+
+  <label><input type="checkbox" id="chkServicio"> Servicio público (valor fijo)</label>
+  <input type="number" id="servicioVal" placeholder="ej: 500000"><br><br>
+
+  <label><input type="checkbox" id="chkTraslado"> Traslado de cuenta (%)</label>
+  <input type="number" id="trasladoPct" placeholder="ej: 15"><br><br>
+
+  <button onclick="calcular()">Calcular</button>
+
+  <h3>Resultado</h3>
+  <pre id="resultado"></pre>
+
+  <script>
+    function formatoCOP(valor){
+      return valor.toLocaleString("es-CO", {style: "currency", currency: "COP"});
+    }
+
+    function calcular(){
+      let valorComercial = parseFloat(document.getElementById("valorComercial").value);
+      if(isNaN(valorComercial) || valorComercial<=0){
+        alert("Ingrese un valor comercial válido.");
+        return;
+      }
+
+
+      let base = valorComercial * 0.015;
+      let resultado = "Impuesto base: " + formatoCOP(base) + "\n";
+
+      let valor = base;
+
+
+      if(document.getElementById("chkPronto").checked){
+        let pct = parseFloat(document.getElementById("prontoPct").value);
+        if(!isNaN(pct)){
+          let desc = valor * (pct/100);
+          valor -= desc;
+          resultado += "Descuento pronto pago ("+pct+"%): -" + formatoCOP(desc) + "\n";
+        }
+      }
+
+
+      if(document.getElementById("chkServicio").checked){
+        let fijo = parseFloat(document.getElementById("servicioVal").value);
+        if(!isNaN(fijo)){
+          valor -= fijo;
+          resultado += "Descuento servicio público: -" + formatoCOP(fijo) + "\n";
+        }
+      }
+
+      if(document.getElementById("chkTraslado").checked){
+        let pct = parseFloat(document.getElementById("trasladoPct").value);
+        if(!isNaN(pct)){
+          let desc = valor * (pct/100);
+          valor -= desc;
+          resultado += "Descuento traslado cuenta ("+pct+"%): -" + formatoCOP(desc) + "\n";
+        }
+      }
+
+      resultado += "\nTOTAL A PAGAR: " + formatoCOP(valor);
+      document.getElementById("resultado").innerText = resultado;
+    }
+  </script>
+</body>
+</html>
